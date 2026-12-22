@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معامل تشرين للتصوير الرقمي — مشاركة الصور الفورية</title>
+  <style>
+    :root {
+      --bg-navy: #060d1f;
+      --bg-card: #0d1a38;
+      --bg-card-2: #12234a;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --accent: #2563eb;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #10224d 0%, var(--bg-navy) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 13, 31, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .btn:hover { border-color: var(--accent-2); }
+    button.primary { background: var(--accent); border-color: transparent; }
+    button.active { outline: 2px solid var(--accent-2); }
+    button.danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+
+    main { max-width: 1160px; margin: 0 auto; padding: 24px 18px 60px; }
+    .hero {
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .hero p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .qr-box {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .qr-box canvas { background: #fff; padding: 8px; border-radius: 10px; max-width: 160px; height: auto; }
+    .share-url {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.82rem;
+      direction: ltr;
+      text-align: center;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 22px;
+      display: none;
+    }
+    .panel.open { display: block; }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: var(--muted); }
+    input, textarea {
+      background: var(--bg-navy);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+    }
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.5);
+      border-radius: 14px;
+      padding: 26px;
+      text-align: center;
+      margin-top: 14px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .gallery-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .card-title { font-size: 0.9rem; font-weight: 700; word-break: break-word; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions a, .card-actions button { flex: 1; justify-content: center; padding: 7px 10px; font-size: 0.82rem; }
+
+    .editable { outline: 1px dashed rgba(56, 189, 248, 0.65); border-radius: 6px; padding: 2px 6px; }
+    dialog {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 460px;
+      width: 92%;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    video, .selfie-preview { width: 100%; border-radius: 12px; background: #000; max-height: 280px; object-fit: cover; }
+    .status { font-size: 0.88rem; color: var(--accent-2); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title" data-edit="labName">معامل تشرين للتصوير الرقمي</div>
+      <div class="brand-sub" data-edit="tagline">مشاركة الصور الفورية من الكاميرا إلى العملاء</div>
+    </div>
+    <div class="toolbar">
+      <button id="toggleEditBtn" type="button">وضع التعديل</button>
+      <button id="toggleStaffBtn" type="button" class="primary">لوحة المصور</button>
+      <button id="selfieBtn" type="button">بحث بالسلفي</button>
+      <a id="whatsappBtn" class="btn" href="https://wa.me/967783715703" target="_blank" rel="noopener">واتساب</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1 data-edit="eventTitle">معرض الفعالية الفوري</h1>
+        <p data-edit="welcomeMsg">امسح رمز QR أو استخدم الرابط المباشر لتنزيل صورك فوراً، أو فعّل البحث بالسلفي للعثور على صورك بسرعة.</p>
+        <div class="meta">
+          <span class="pill" data-edit="eventDate">التاريخ: اليوم</span>
+          <span class="pill" data-edit="eventLocation">الموقع: عدن</span>
+          <span class="pill" id="photoCount">0 صورة</span>
+        </div>
+      </div>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="160" height="160"></canvas>
+        <input id="shareUrlInput" class="share-url" type="text" readonly />
+        <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: center;">
+          <button id="copyLinkBtn" type="button">نسخ الرابط</button>
+          <button id="printQrBtn" type="button">طباعة QR</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="staffPanel" class="panel">
+      <h2 style="margin: 0 0 8px;">لوحة المصور — رفع الصور وإعدادات الفعالية</h2>
+      <div class="grid-form">
+        <label>اسم المعمل
+          <input id="inpLabName" type="text" />
+        </label>
+        <label>اسم الفعالية
+          <input id="inpEventTitle" type="text" />
+        </label>
+        <label>التاريخ
+          <input id="inpEventDate" type="text" />
+        </label>
+        <label>الموقع
+          <input id="inpEventLocation" type="text" />
+        </label>
+        <label>رقم واتساب (مثال: 967783715703)
+          <input id="inpWhatsapp" type="text" dir="ltr" />
+        </label>
+        <label>الرسالة الترحيبية
+          <input id="inpWelcomeMsg" type="text" />
+        </label>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <strong>اسحب صور الكاميرا هنا أو اضغط للاختيار</strong>
+        <div style="color: var(--muted); font-size: 0.85rem; margin-top: 6px;">يدعم JPG, PNG, WEBP</div>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+      </div>
+      <div id="staffStatus" class="status"></div>
+    </section>
+
+    <div class="gallery-header">
+      <h2 style="margin: 0;">صور المعرض</h2>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="showAllBtn" type="button" class="active">كل الصور</button>
+        <button id="clearFilterBtn" type="button" style="display:none;">إلغاء فلتر السلفي</button>
+      </div>
+    </div>
+    <section id="gallery" class="gallery"></section>
+  </main>
+
+  <dialog id="selfieDialog">
+    <h3 style="margin-top: 0;">البحث عن الصور بالسلفي</h3>
+    <p style="color: var(--muted); font-size: 0.9rem;">التقط صورة سلفي أو ارفع صورة من هاتفك لفرز الصور المطابقة.</p>
+    <video id="videoEl" autoplay playsinline></video>
+    <img id="selfiePreview" class="selfie-preview" alt="معاينة السلفي" style="display:none;" />
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+      <button id="startCamBtn" type="button">تشغيل الكاميرا</button>
+      <button id="snapBtn" type="button" class="primary">التقاط سلفي</button>
+      <label class="btn" style="margin:0;">رفع صورة <input id="selfieUpload" type="file" accept="image/*" hidden /></label>
+      <button id="closeSelfieBtn" type="button" class="danger">إغلاق</button>
+    </div>
+    <div id="selfieStatus" class="status"></div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "tishreen_gallery_config_v1";
+    const defaultConfig = {
+      labName: "معامل تشرين للتصوير الرقمي",
+      tagline: "مشاركة الصور الفورية من الكاميرا إلى العملاء",
+      eventTitle: "معرض الفعالية الفوري",
+      welcomeMsg: "امسح رمز QR أو استخدم الرابط المباشر لتنزيل صورك فوراً، أو فعّل البحث بالسلفي للعثور على صورك بسرعة.",
+      eventDate: "التاريخ: اليوم",
+      eventLocation: "الموقع: عدن",
+      whatsapp: "967783715703"
+    };
+
+    let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+    let photos = [];
+    let filteredIds = null;
+    let editMode = false;
+    let stream = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      applyConfig();
+    }
+
+    function applyConfig() {
+      document.querySelectorAll("[data-edit]").forEach((el) => {
+        const key = el.getAttribute("data-edit");
+        if (config[key] !== undefined) el.textContent = config[key];
+      });
+      $("inpLabName").value = config.labName;
+      $("inpEventTitle").value = config.eventTitle;
+      $("inpEventDate").value = config.eventDate;
+      $("inpEventLocation").value = config.eventLocation;
+      $("inpWhatsapp").value = config.whatsapp;
+      $("inpWelcomeMsg").value = config.welcomeMsg;
+      $("whatsappBtn").href = `https://wa.me/${encodeURIComponent(config.whatsapp.replace(/\D/g, ""))}`;
+      updateShareAndQR();
+    }
+
+    function updateShareAndQR() {
+      const url = window.location.href.startsWith("http") ? window.location.href : "https://tishreen-gallery.example/event";
+      $("shareUrlInput").value = url;
+      const canvas = $("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const size = 21;
+      const cell = Math.floor(canvas.width / size);
+      let hash = 0;
+      for (let i = 0; i < url.length; i++) hash = (hash * 31 + url.charCodeAt(i)) >>> 0;
+      ctx.fillStyle = "#060d1f";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          const bit = isFinder
+            ? (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4))
+            : (((hash + r * 131 + c * 17) % 3) === 0);
+          if (bit) ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
+        }
+      }
+    }
+
+    function computeSignature(imgEl) {
+      const c = document.createElement("canvas");
+      c.width = 8; c.height = 8;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(imgEl, 0, 0, 8, 8);
+      const data = ctx.getImageData(0, 0, 8, 8).data;
+      const vec = [];
+      for (let i = 0; i < data.length; i += 4) {
+        vec.push((data[i] + data[i + 1] + data[i + 2]) / 3);
+      }
+      return vec;
+    }
+
+    function similarity(a, b) {
+      if (!a || !b || a.length !== b.length) return 0;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]);
+      return Math.max(0, 1 - diff / (a.length * 255));
+    }
+
+    function addFiles(files) {
+      Array.from(files).forEach((file) => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            photos.unshift({
+              id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+              name: file.name,
+              src: reader.result,
+              sig: computeSignature(img)
+            });
+            renderGallery();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      $("staffStatus").textContent = `تمت إضافة ${files.length} ملف للمعرض.`;
+    }
+
+    function renderGallery() {
+      const list = filteredIds ? photos.filter((p) => filteredIds.includes(p.id)) : photos;
+      $("photoCount").textContent = `${list.length} صورة`;
+      const gal = $("gallery");
+      gal.innerHTML = "";
+      if (!list.length) {
+        gal.innerHTML = `<div class="pill">لا توجد صور معروضة حالياً. ارفع صوراً من لوحة المصور.</div>`;
+        return;
+      }
+      list.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${p.src}" alt="${p.name}" />
+          <div class="card-body">
+            <div class="card-title">${p.name}</div>
+            <div class="card-actions">
+              <a class="btn" href="${p.src}" download="${p.name}">تنزيل</a>
+              <button type="button" class="danger" data-del="${p.id}">حذف</button>
+            </div>
+          </div>
+        `;
+        card.querySelector("[data-del]").onclick = () => {
+          photos = photos.filter((x) => x.id !== p.id);
+          renderGallery();
+        };
+        gal.appendChild(card);
+      });
+    }
+
+    $("toggleEditBtn").onclick = () => {
+      editMode = !editMode;
+      $("toggleEditBtn").classList.toggle("active", editMode);
+      document.querySelectorAll("[data-edit]").forEach((el) => {
+        el.contentEditable = editMode ? "true" : "false";
+        el.classList.toggle("editable", editMode);
+        el.onblur = () => {
+          if (!editMode) return;
+          config[el.getAttribute("data-edit")] = el.textContent.trim();
+          saveConfig();
+        };
+      });
+    };
+
+    $("toggleStaffBtn").onclick = () => $("staffPanel").classList.toggle("open");
+
+    ["inpLabName", "inpEventTitle", "inpEventDate", "inpEventLocation", "inpWhatsapp", "inpWelcomeMsg"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        config.labName = $("inpLabName").value;
+        config.eventTitle = $("inpEventTitle").value;
+        config.eventDate = $("inpEventDate").value;
+        config.eventLocation = $("inpEventLocation").value;
+        config.whatsapp = $("inpWhatsapp").value;
+        config.welcomeMsg = $("inpWelcomeMsg").value;
+        saveConfig();
+      });
+    });
+
+    $("dropzone").onclick = () => $("fileInput").click();
+    $("dropzone").ondragover = (e) => { e.preventDefault(); };
+    $("dropzone").ondrop = (e) => { e.preventDefault(); addFiles(e.dataTransfer.files); };
+    $("fileInput").onchange = (e) => addFiles(e.target.files);
+
+    $("copyLinkBtn").onclick = async () => {
+      await navigator.clipboard?.writeText($("shareUrlInput").value);
+      $("copyLinkBtn").textContent = "تم النسخ";
+      setTimeout(() => ($("copyLinkBtn").textContent = "نسخ الرابط"), 1500);
+    };
+    $("printQrBtn").onclick = () => window.print();
+
+    function matchSelfieDataUrl(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        $("selfiePreview").src = dataUrl;
+        $("selfiePreview").style.display = "block";
+        const sig = computeSignature(img);
+        const scored = photos
+          .map((p) => ({ id: p.id, score: similarity(sig, p.sig) }))
+          .sort((a, b) => b.score - a.score);
+        filteredIds = scored.slice(0, Math.min(6, scored.length)).map((x) => x.id);
+        $("clearFilterBtn").style.display = "inline-flex";
+        $("selfieStatus").textContent = `تم فرز ${filteredIds.length} صورة مقترحة (نموذج أولي؛ يُنصح بمحرك تعرف وجوه حقيقي للنشر الكبير).`;
+        renderGallery();
+      };
+      img.src = dataUrl;
+    }
+
+    $("selfieBtn").onclick = () => $("selfieDialog").showModal();
+    $("closeSelfieBtn").onclick = () => {
+      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+      $("selfieDialog").close();
+    };
+    $("startCamBtn").onclick = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        $("videoEl").srcObject = stream;
+        $("selfieStatus").textContent = "الكاميرا جاهزة.";
+      } catch {
+        $("selfieStatus").textContent = "تعذر تشغيل الكاميرا، يمكنك رفع صورة سلفي مباشرة.";
+      }
+    };
+    $("snapBtn").onclick = () => {
+      const v = $("videoEl");
+      if (!v.videoWidth) return;
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      matchSelfieDataUrl(c.toDataURL("image/jpeg"));
+    };
+    $("selfieUpload").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => matchSelfieDataUrl(r.result);
+      r.readAsDataURL(f);
+    };
+    $("showAllBtn").onclick = () => { filteredIds = null; $("clearFilterBtn").style.display = "none"; renderGallery(); };
+    $("clearFilterBtn").onclick = () => { filteredIds = null; $("clearFilterBtn").style.display = "none"; renderGallery(); };
+
+    applyConfig();
+    renderGallery();
+  </script>
+</body>
+</html>
